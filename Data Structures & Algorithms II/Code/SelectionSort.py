@@ -1,5 +1,5 @@
 
-def SortSelection(A, n):
+def sortSelection(A, n):
 
     for i in range(n-1):
         smallest = i
@@ -14,7 +14,7 @@ def SortSelection(A, n):
 
 arr = [64, 25, 12, 22, 11]
 n = len(arr)
-sorted_arr = SortSelection(arr, n)
+sorted_arr = sortSelection(arr, n)
 print(sorted_arr)
 
 

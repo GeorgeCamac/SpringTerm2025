@@ -6,13 +6,13 @@ public class BinaryTreeTest {
     Node root;
 
     // Check if a string is an operator
-    private boolean isOperator(String c) {
-        return c.equals("+") || c.equals("-") || c.equals("*") || c.equals("/") || c.equals("^");
+    private boolean checkSymbol(String x) {
+        return x.equals("+") || x.equals("-") || x.equals("*") || x.equals("/") || x.equals("^");
     }
 
     // Define the precedence of operators
-    private int precedence(String op) {
-        switch (op) {
+    private int order(String x) {
+        switch (x) {
             case "+": case "-": return 1;
             case "*": case "/": return 2;
             case "^": return 3;
@@ -22,50 +22,50 @@ public class BinaryTreeTest {
 
     // Build the binary expression tree from the equation
     public void createBinaryTree(String equation) {
-        Stack<Node> operands = new Stack<>();
+        Stack<Node> numbers = new Stack<>();
         Stack<String> operators = new Stack<>();
         String num = "";
 
-        for (char c : equation.toCharArray()) {
-            if (Character.isDigit(c)) {
-                num += c; // Build multi-digit numbers
+        for (char x : equation.toCharArray()) {
+            if (Character.isDigit(x)) {
+                num += x; // Build multi-digit numbers
             } else {
                 if (!num.isEmpty()) {
-                    operands.push(new Node(num)); // Push the number
+                    numbers.push(new Node(num)); // Push the number
                     num = "";
                 }
-                if (isOperator(String.valueOf(c))) {
-                    while (!operators.isEmpty() && precedence(operators.peek()) >= precedence(String.valueOf(c))) {
-                        processOperator(operands, operators.pop());
+                if (checkSymbol(String.valueOf(x))) {
+                    while (!operators.isEmpty() && order(operators.peek()) >= order(String.valueOf(x))) {
+                        processOperator(numbers, operators.pop());
                     }
-                    operators.push(String.valueOf(c));
+                    operators.push(String.valueOf(x));
                 }
             }
         }
         if (!num.isEmpty()) {
-            operands.push(new Node(num)); // Push the last number
+            numbers.push(new Node(num)); // Push the last number
         }
         while (!operators.isEmpty()) {
-            processOperator(operands, operators.pop());
+            processOperator(numbers, operators.pop());
         }
-        root = operands.pop();
+        root = numbers.pop();
     }
 
     // Process operators to create subtrees
-    private void processOperator(Stack<Node> operands, String operator) {
-        if (operands.size() < 2) return; // Prevent stack underflow
-        Node right = operands.pop();
-        Node left = operands.pop();
+    private void processOperator(Stack<Node> numbers, String operator) {
+        if (numbers.size() < 2) return; // Prevent stack underflow
+        Node right = numbers.pop();
+        Node left = numbers.pop();
         Node newNode = new Node(operator);
         newNode.left = left;
         newNode.right = right;
-        operands.push(newNode);
+        numbers.push(newNode);
     }
 
     // Evaluate the binary expression tree
     public int evaluate(Node node) {
         if (node == null) return 0;
-        if (!isOperator(node.value)) {
+        if (!checkSymbol(node.value)) {
             return Integer.parseInt(node.value);
         }
 
