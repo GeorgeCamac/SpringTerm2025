@@ -33,7 +33,7 @@ public class RelativeFrequency {
 
     public int findCipherValue() {
         int mostFrequent = this.findMostFrequent();
-        int assumedE = 'e' - 'a'; // 'e' is the most common letter in English
+        int assumedE = 'e' - 'a'; 
         int cipherValue = (mostFrequent - assumedE + 26) % 26;
         return cipherValue;
     }
