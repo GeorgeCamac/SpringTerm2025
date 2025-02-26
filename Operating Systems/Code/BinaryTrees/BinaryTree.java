@@ -1,3 +1,4 @@
+import java.util.Scanner;
 import java.util.Stack;
 
 public class BinaryTree {
@@ -31,6 +32,9 @@ public class BinaryTree {
         // and operators in their respective node
         // in which goes the equation in a char array
         for (char i : equation.toCharArray()) {
+            if (!Character.isDigit(i) && !isOperator(String.valueOf(i))) {
+                continue; // Skip all invalid characters
+            }
             if (Character.isDigit(i)) {
                 num += i; // Build multi-digit numbers
             } else {
@@ -100,17 +104,31 @@ public class BinaryTree {
         }
     }
 
+    @SuppressWarnings("resource")
     public static void main(String[] args) {
-        BinaryTree tree = new BinaryTree();
+        Boolean proceed = true;
+        
+        while(proceed == true){
+            Scanner scanner = new Scanner(System.in);
+            BinaryTree tree = new BinaryTree();
+            
+            System.out.println("Please enter your equation:");
+            String equation = scanner.nextLine();  
+            
+            tree.createBinaryTree(equation);
 
-        String equation = "12+4*5-6/2"; 
-        tree.createBinaryTree(equation);
+            System.out.print("In-order Traversal of the Tree: ");
+            tree.inOrderTraversal(tree.root);
+            System.out.println();
 
-        System.out.print("In-order Traversal of the Tree: ");
-        tree.inOrderTraversal(tree.root);
-        System.out.println();
+            int result = tree.evaluate(tree.root);
+            System.out.println("Evaluated Result: " + result);
+            System.out.println("Type 1 to continue or 0 to stop:");
+            if(scanner.nextInt() == 1)
+                proceed = true;
+            else
+                proceed = false;
 
-        int result = tree.evaluate(tree.root);
-        System.out.println("Evaluated Result: " + result);
+        }
     }
 }
