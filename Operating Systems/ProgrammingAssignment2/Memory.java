@@ -4,18 +4,23 @@ import java.util.LinkedList;
 import java.util.List;
 
 import java.util.Queue;
-
+import java.util.Comparator;
 
 class Memory {
     List<Partition> partitions;
     Queue<Job> jobQueue;
     List<Job> activeJobs;
+    List<Job> originalJobQueue;
     private int lastAllocatedIndex = 0; // For Next Fit
 
-    public Memory(int memorySize, int partitionSize) {
+    public Memory(int memorySize, int partitionSize, List<Job> jobs) {
         partitions = new ArrayList<>();
-        jobQueue = new LinkedList<>();
+        jobQueue = new LinkedList<>(jobs);
         activeJobs = new ArrayList<>();
+        originalJobQueue = new ArrayList<>(); // Store deep copies of jobs for reset
+        for (Job job : jobs) {
+            originalJobQueue.add(new Job(job)); // Assuming Job has a copy constructor
+        }
         int start = 0;
         while (start + partitionSize <= memorySize) {
             partitions.add(new Partition(start, partitionSize));
@@ -23,8 +28,7 @@ class Memory {
         }
     }
 
-    // First Fit Allocation
-    public boolean firstFit(Job job) {
+    private boolean firstFit(Job job) {
         for (Partition partition : partitions) {
             if (partition.isFree && partition.size >= job.size) {
                 allocate(partition, job);
@@ -35,14 +39,33 @@ class Memory {
         return false;
     }
 
-    // Best Fit Allocation
-    public boolean bestFit(Job job) {
+    // First Fit Allocation 
+    public void firstFitAllocation() {
+        List<Job> sortedJobs = new ArrayList<>(jobQueue);
+        jobQueue.clear();
+        for (Job job : sortedJobs) {
+            firstFit(job);
+        }
+    }
+
+    // Best Fit Allocation 
+    public void bestFitAllocation() {
+        List<Job> sortedJobs = new ArrayList<>(jobQueue);
+        sortedJobs.sort((a, b) -> Integer.compare(Math.abs(a.size - partitions.get(0).size), Math.abs(b.size - partitions.get(0).size)));
+        jobQueue.clear();
+        for (Job job : sortedJobs) {
+            bestFit(job);
+        }
+    }
+    
+    private boolean bestFit(Job job) {
         Partition bestPartition = null;
+        int minDifference = Integer.MAX_VALUE;
         for (Partition partition : partitions) {
-            if (partition.isFree && partition.size >= job.size) {
-                if (bestPartition == null || partition.size < bestPartition.size) {
-                    bestPartition = partition;
-                }
+            int difference = partition.size - job.size;
+            if (partition.isFree && partition.size >= job.size && difference < minDifference) {
+                bestPartition = partition;
+                minDifference = difference;
             }
         }
         if (bestPartition != null) {
@@ -53,8 +76,17 @@ class Memory {
         return false;
     }
 
-    // Worst Fit Allocation
-    public boolean worstFit(Job job) {
+    // Worst Fit Allocation - Sort jobs by size (descending)
+    public void worstFitAllocation() {
+        List<Job> sortedJobs = new ArrayList<>(jobQueue);
+        sortedJobs.sort(Comparator.comparingInt(job -> job.size)); // Smallest jobs first
+        jobQueue.clear();
+        for (Job job : sortedJobs) {
+            worstFit(job);
+        }
+    }
+    
+    private boolean worstFit(Job job) {
         Partition worstPartition = null;
         for (Partition partition : partitions) {
             if (partition.isFree && partition.size >= job.size) {
@@ -71,18 +103,23 @@ class Memory {
         return false;
     }
 
-    // Next Fit Allocation
-    public boolean nextFit(Job job) {
-        int count = 0;
-        while (count < partitions.size()) {
-            Partition partition = partitions.get(lastAllocatedIndex);
+    // Next Fit Allocation 
+    public void nextFitAllocation() {
+        List<Job> sortedJobs = new ArrayList<>(jobQueue);
+        jobQueue.clear();
+        for (Job job : sortedJobs) {
+            nextFit(job);
+        }
+    }
+    
+    private boolean nextFit(Job job) {
+        for (int i = partitions.size() - 1; i >= 0; i--) { // Search from bottom to top
+            Partition partition = partitions.get(i);
             if (partition.isFree && partition.size >= job.size) {
                 allocate(partition, job);
-                lastAllocatedIndex = (lastAllocatedIndex + 1) % partitions.size();
+                lastAllocatedIndex = i;
                 return true;
             }
-            lastAllocatedIndex = (lastAllocatedIndex + 1) % partitions.size();
-            count++;
         }
         jobQueue.add(job);
         return false;
@@ -139,6 +176,22 @@ class Memory {
                 break;
             }
         }
+    }
+
+    // Reset Memory for Reuse
+    public void resetMemory() {
+        for (Partition partition : partitions) {
+            partition.isFree = true;
+            partition.job = null;
+        }
+        activeJobs.clear();
+        jobQueue.clear();
+        for (Job job : originalJobQueue) {
+            job.resetDuration(); // Reset job duration before restoring
+            jobQueue.add(new Job(job)); // Restore jobs from original copies
+        }
+        lastAllocatedIndex = 0;
+        System.out.println("Memory and jobs have been reset.");
     }
 
     // Display Memory Status
