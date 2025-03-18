@@ -10,17 +10,13 @@ class Memory {
     List<Partition> partitions;
     Queue<Job> jobQueue;
     List<Job> activeJobs;
-    List<Job> originalJobQueue;
+    
     private int lastAllocatedIndex = 0; // For Next Fit
 
-    public Memory(int memorySize, int partitionSize, List<Job> jobs) {
+    public Memory(int memorySize, int partitionSize) {
         partitions = new ArrayList<>();
-        jobQueue = new LinkedList<>(jobs);
+        jobQueue = new LinkedList<>();
         activeJobs = new ArrayList<>();
-        originalJobQueue = new ArrayList<>(); // Store deep copies of jobs for reset
-        for (Job job : jobs) {
-            originalJobQueue.add(new Job(job)); // Assuming Job has a copy constructor
-        }
         int start = 0;
         while (start + partitionSize <= memorySize) {
             partitions.add(new Partition(start, partitionSize));
@@ -184,12 +180,11 @@ class Memory {
             partition.isFree = true;
             partition.job = null;
         }
+        for (Job job : activeJobs) {
+            job.resetDuration(); // Assuming Job class has a reset method
+        }
         activeJobs.clear();
         jobQueue.clear();
-        for (Job job : originalJobQueue) {
-            job.resetDuration(); // Reset job duration before restoring
-            jobQueue.add(new Job(job)); // Restore jobs from original copies
-        }
         lastAllocatedIndex = 0;
         System.out.println("Memory and jobs have been reset.");
     }
