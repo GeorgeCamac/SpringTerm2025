@@ -1,5 +1,4 @@
-package Code.Homework4;
-
+package Homework4;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -16,30 +15,26 @@ public class LFSR {
         this.register = new int[degree];
 
         // Initialize register randomly
-        Random randNum = new Random();
+        Random rnd = new Random();
         for (int i = 0; i < degree; i++) {
-            register[i] = randNum.nextInt(2); // 0 or 1
+            register[i] = rnd.nextInt(2); // 0 or 1
         }
     }
-
     // Method to generate the next bit in the key stream
     public int generate() {
-        int feedbackBit = 0;
-
+        int firstBit = 0;
         // we loop through the taps and XOR the tapped positions
         for (int tap : taps) {
-            feedbackBit ^= register[tap - 1]; // Convert 1-based to 0-based index
+            firstBit ^= register[tap - 1]; // Convert 1-based to 0-based index
         }
-
         // Shift the register to the right
         for (int i = degree - 1; i > 0; i--) {
             register[i] = register[i - 1];
         }
+        // Insert the firstback bit at the first position
+        register[0] = firstBit;
 
-        // Insert the feedback bit at the first position
-        register[0] = feedbackBit;
-
-        return register[degree - 1]; // Output bit (last bit in register)
+        return register[degree - 1]; // output bit 
     }
 
     // generates the keystream up to i bits
@@ -55,11 +50,11 @@ public class LFSR {
         Scanner scanner = new Scanner(System.in);
 
         // Get LFSR degree from user
-        System.out.print("Enter the LFSR's degree: ");
+        System.out.print("Enter the degree: ");
         int degree = scanner.nextInt();
 
-        // Get feedback tap positions
-        System.out.print("Enter number of feedback taps: ");
+        // Get tap positions
+        System.out.print("Enter number of taps: ");
         int numTaps = scanner.nextInt();
         int[] taps = new int[numTaps];
 
